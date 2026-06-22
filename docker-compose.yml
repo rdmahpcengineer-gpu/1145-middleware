@@ -1,0 +1,25 @@
+# Local edge + the stubbed AWS peer (SE-1 echo). No AppSync anywhere — by constitution.
+services:
+  echo:
+    build: .
+    command: ["python", "-m", "alchemist_middleware.seam.session_bridge.echo_stub"]
+    environment:
+      MW_SE1_ECHO_PORT: "50551"
+    ports:
+      - "50551:50551"
+
+  middleware:
+    build: .
+    depends_on:
+      - echo
+    environment:
+      MW_ENV: local
+      MW_HTTP_PORT: "8080"
+      MW_SE1_TARGET: "echo:50551"
+      MW_SE1_TLS: "false"
+      MW_STT_VENDOR: mock
+      MW_TTS_VENDOR: mock
+      # TELNYX_PUBLIC_KEY must be set to verify real webhooks (SE-2).
+      TELNYX_PUBLIC_KEY: "${TELNYX_PUBLIC_KEY:-}"
+    ports:
+      - "8080:8080"

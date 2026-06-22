@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alchemist-middleware"
+version = "0.0.0"
+description = "Real-time voice edge for Alchemist Business OS: Telnyx + LiveKit + STT/TTS + the SE-1 seam to AWS. Latency is the product (e2e p95 <= 740ms)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "UNLICENSED" }
+
+# Boundary shapes (SE-1 wire, domain) are NEVER hand-declared here — they come from
+# alchemist-contracts. In CI this resolves from CodeArtifact; locally it is an editable
+# path install (see Makefile `make deps`).
+dependencies = [
+  "alchemist-contracts",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "grpcio>=1.67",
+  "protobuf>=5.28,<7",
+  "cryptography>=42",         # SE-2 Telnyx Ed25519 webhook signature verification
+  "boto3>=1.34",              # SE-3 STS federation (AssumeRole / scoped creds)
+  "httpx>=0.27",              # MCP / Telnyx fallback HTTP
+  "pydantic>=2.9",
+  "pydantic-settings>=2.2",
+]
+
+[project.optional-dependencies]
+# Vendor SDKs are optional extras: a missing SDK degrades the matching adapter to a
+# no-op/mock, it never breaks call logic (VP-1/VP-3 swap rule).
+livekit = ["livekit>=0.11", "livekit-agents>=0.8"]
+deepgram = ["deepgram-sdk>=3.2"]
+cartesia = ["cartesia>=1.0"]
+elevenlabs = ["elevenlabs>=1.0"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.4"]
+
+[project.scripts]
+alchemist-middleware = "alchemist_middleware.__main__:main"
+alchemist-se1-echo = "alchemist_middleware.seam.session_bridge.echo_stub:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
