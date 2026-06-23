@@ -3,12 +3,18 @@
 
 CONTRACTS_PATH ?= ../1145-contract
 
-.PHONY: deps dev run echo test lint fmt proto docker
+.PHONY: deps deps-pinned dev run echo test lint fmt proto docker
 
 # Editable-install the contracts package locally so SE-1/domain shapes import for real.
+# Dev-only override for local hacking against a sibling ../1145-contract checkout.
 deps:
 	pip install -e $(CONTRACTS_PATH)
 	pip install -e ".[dev]"
+
+# CI/prod: resolve alchemist-contracts==0.1.0 from CodeArtifact (the pinned seam),
+# not the local editable path. This is the version drift protection turns on.
+deps-pinned:
+	pip install -e ".[dev]"      # pulls alchemist-contracts==0.1.0 from CodeArtifact
 
 run:
 	uvicorn alchemist_middleware.app:app --host 0.0.0.0 --port 8080 --reload
